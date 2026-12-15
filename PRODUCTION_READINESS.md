@@ -34,6 +34,11 @@ Updated 2026-12-15. Nothing here is hidden from the owner-facing report.
 - The showcase site keeps its own metadata and favicon; the portal overrides its own title.
 - The root path `/` still redirects to `/theme-generator` (showcase). The portal lives at `/login`.
 
+## Closed since the previous note
+- **Bulk CSV ASIN map** — uploaded in a browser test and the mapping appeared in the table.
+- **Quarantine re-check** — a held order whose ASIN is then mapped is imported on demand, into the
+  correct brand, without waiting for Amazon to resend it.
+
 ## How to run
 ```
 pnpm dev            # port 5185 (pinned)

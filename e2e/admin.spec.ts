@@ -1,6 +1,13 @@
 import { expect, test } from '@playwright/test'
 
-import { removeFixtures, seedQuarantinedOrder } from './helpers/db'
+import {
+  findPurchaseOrder,
+  LIVE_BRAND_ID,
+  removeFixtures,
+  removeSkuByAsin,
+  seedQuarantinedOrder,
+  seedSkuMapping
+} from './helpers/db'
 
 const ADMIN_ROUTES = [
   { path: '/admin', title: 'Control Tower' },
@@ -86,4 +93,56 @@ test('admin: the ASIN map lists SKUs with a brand selector, and is empty in Live
   // Back to live: the seeded rows must vanish again.
   await page.getByTestId('env-mode-live').click()
   await expect(page.getByTestId('asin-map-empty')).toBeVisible({ timeout: 20_000 })
+})
+
+test('admin: re-check imports a quarantined order once its ASIN is mapped', async ({ page }) => {
+  const held = 'E2E-PO-REPLAY'
+  const asin = 'B0E2EREPLAY1'
+
+  // An order that could not be attributed, plus the mapping that fixes it.
+  await seedQuarantinedOrder(held, `Unmapped ASIN: ${asin}`, asin)
+  await seedSkuMapping(asin, LIVE_BRAND_ID, { approved: true, demo: false })
+
+  try {
+    await page.goto('/admin/brands')
+    await expect(page.getByTestId('quarantine-row').filter({ hasText: held })).toBeVisible()
+
+    await page.getByTestId('quarantine-replay').click()
+
+    // It leaves the queue...
+    await expect(page.getByTestId('quarantine-row').filter({ hasText: held })).toHaveCount(0, { timeout: 20_000 })
+
+    // ...and it landed in the RIGHT brand, which is the part that matters.
+    const order = await findPurchaseOrder(held, false)
+
+    expect(order?.brand_id, 'imported into the mapped brand').toBe(LIVE_BRAND_ID)
+  } finally {
+    await removeFixtures(held)
+    await removeSkuByAsin(asin, false)
+  }
+})
+
+test('admin: bulk CSV upload maps ASINs to brands', async ({ page }) => {
+  const asin = 'B0E2ECSV01'
+
+  await removeSkuByAsin(asin, true)
+
+  try {
+    await page.goto('/admin/brands')
+
+    // Demo Mode, so the test never writes live production data.
+    await page.getByTestId('env-mode-demo').click()
+    await expect(page.getByTestId('asin-map-table')).toBeVisible({ timeout: 20_000 })
+
+    await page.getByTestId('asin-map-csv').setInputFiles({
+      name: 'asin-map.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(`asin,brand\n${asin},RCL Foods\n`)
+    })
+
+    // The newly created mapping must appear in the table with its brand.
+    await expect(page.getByTestId('asin-map-row').filter({ hasText: asin })).toBeVisible({ timeout: 20_000 })
+  } finally {
+    await removeSkuByAsin(asin, true)
+  }
 })
