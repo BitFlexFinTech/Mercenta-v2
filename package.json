@@ -6,7 +6,7 @@
     "access": "public"
   },
   "scripts": {
-    "dev": "next dev --turbopack -p 5185",
+    "dev": "node scripts/dev.mjs",
     "build": "next build",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
@@ -15,6 +15,7 @@
     "lint:fix": "next lint --fix",
     "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx,md,mdx}\"",
     "check-types": "tsc --noEmit",
+    "validate:boundary": "node scripts/validate-client-boundary.mjs",
     "registry:build": "shadcn build",
     "clean": "rm -rf .next *.tsbuildinfo",
     "clean:node_modules": "rm -rf .next node_modules *.tsbuildinfo"

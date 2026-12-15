@@ -2,7 +2,8 @@ import { Building2, FileText, Package, Percent, PoundSterling, Undo2 } from 'luc
 import Link from 'next/link'
 
 import { KpiCard } from '@/components/portal/KpiCard'
-import { TrendChart, weeklyPoints } from '@/components/portal/TrendChart'
+import { TrendChart } from '@/components/portal/TrendChart'
+import { weeklyPoints } from '@/lib/data/chart-series'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   adminKpis,

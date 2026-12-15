@@ -2,8 +2,13 @@
 
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
-export type ChartPoint = { week: string; wholesale: number; purchaseOrders: number }
+import type { ChartPoint } from '@/lib/data/chart-series'
 
+/**
+ * The chart itself. The series maths lives in src/lib/data/chart-series.ts, NOT here —
+ * a server component calling a function exported from a "use client" module throws at
+ * render time, and only once there is data to chart.
+ */
 export function TrendChart({ data, height = 280 }: { data: ChartPoint[]; height?: number }) {
   return (
     <div style={{ height }} className='w-full' data-testid='trend-chart'>
@@ -27,36 +32,4 @@ export function TrendChart({ data, height = 280 }: { data: ChartPoint[]; height?
       </ResponsiveContainer>
     </div>
   )
-}
-
-/** Groups purchase orders into the last N weeks for the chart. Pure, so it is checkable. */
-export function weeklyPoints(
-  orders: { order_date: string; wholesale_total_gbp: number }[],
-  weeks = 6
-): ChartPoint[] {
-  const now = new Date()
-  const points: ChartPoint[] = []
-
-  for (let i = weeks - 1; i >= 0; i--) {
-    const start = new Date(now)
-
-    start.setDate(now.getDate() - i * 7 - 6)
-    const end = new Date(now)
-
-    end.setDate(now.getDate() - i * 7)
-
-    const inWeek = orders.filter(o => {
-      const d = new Date(o.order_date)
-
-      return d >= start && d <= end
-    })
-
-    points.push({
-      week: i === 0 ? 'This wk' : `-${i}w`,
-      wholesale: Math.round(inWeek.reduce((sum, o) => sum + Number(o.wholesale_total_gbp), 0)),
-      purchaseOrders: inWeek.length
-    })
-  }
-
-  return points
 }

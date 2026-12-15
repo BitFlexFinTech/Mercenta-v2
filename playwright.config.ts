@@ -25,6 +25,11 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] }
     },
     {
+      name: 'public',
+      testMatch: /public\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] }
+    },
+    {
       name: 'brand',
       dependencies: ['setup-brand'],
       testMatch: /brand\.spec\.ts/,
@@ -39,7 +44,8 @@ export default defineConfig({
   ],
   webServer: {
     // The project's pinned port. Never a default, so this can never collide with another project.
-    command: 'pnpm dev',
+    // NO_OPEN so a test run never opens a browser window on the machine
+    command: 'NO_OPEN=1 pnpm dev',
     url: 'http://localhost:5185/login',
     reuseExistingServer: true,
     timeout: 180_000

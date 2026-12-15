@@ -41,7 +41,7 @@ internet yet, and none of this is saved in your GitHub copy until you say so.
 | Phase-2 E2E | **DONE** | 21/21 passing — mapped PO visible to its brand, quarantined PO invisible to brands, visible to admin |
 | Quarantine re-check | **DONE** | `/api/admin/quarantine/replay` + button: re-runs the planner on the stored payload, so fixing the map rescues held orders without waiting for Amazon |
 | Bulk CSV ASIN map | **DONE + PROVEN** | E2E uploads a real CSV and the mapping appears in the table |
-| Playwright suite | **DONE** | 21/21 passing, exit 0 |
+| Playwright suite | **DONE** | 25/25 passing, exit 0 (includes root redirect, one-click sign-in, and a chart with data present) |
 | Production build | **DONE** | `BUILD_EXIT=0` after all fixes |
 | Compliance module | **DEFERRED** | Owner instruction 2026-12-15 — not scaffolded |
 | Warehouse module | **DEFERRED** | Owner instruction 2026-12-15 — not scaffolded |
@@ -64,3 +64,25 @@ internet yet, and none of this is saved in your GitHub copy until you say so.
 7. The mode cookie was written in the browser then refreshed, racing the request — now written by a
    server action.
 8. `NavUser`'s "Log out" item had no handler — `onSignOut` wired; showcase-only items hidden in the portal.
+
+## Defects fixed in the follow-up session (2026-12-15, second pass)
+9. **`/admin` crashed at runtime** — `weeklyPoints()` lived in a `"use client"` module but was
+   called by server components, so React threw "Attempted to call weeklyPoints() from the server
+   but weeklyPoints is on the client". Moved to `src/lib/data/chart-series.ts` (no directive).
+   It only threw when there was data to chart, which is why an empty database hid it.
+10. **Root `/` served the showcase theme generator** — replaced by `src/app/page.tsx`: no session →
+    `/login`, brand → `/dashboard`, admin → `/admin`. (The showcase pages still work at their own
+    paths.)
+11. **`pnpm dev` did not open a browser** — `scripts/dev.mjs` starts Next on pinned port 5185 and
+    opens the browser once the server answers; `NO_OPEN=1` keeps it quiet for test runs.
+12. **No one-click sign-in** — `/login` now offers development-only "Quick Sign In: Admin" and
+    "Quick Sign In: Brand" buttons backed by a server action, so the passwords never reach the
+    browser and a production build renders no such buttons.
+13. **Self-inflicted, recorded honestly:** while moving `weeklyPoints` I cut `TrendChart.tsx` at the
+    wrong marker and deleted the component; it was rewritten immediately and the chart is covered
+    by a test.
+
+## New gate (so class 9 cannot return)
+| Gate | Command | Proof it can fail |
+|---|---|---|
+| Client-boundary gate | `pnpm run validate:boundary` | PASS (exit 0) → planted violation → **FAIL (exit 1)** → removed → PASS; gate file hash identical before/after (`04c0128be8a7bf9a`) |

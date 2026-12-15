@@ -146,3 +146,18 @@ test('admin: bulk CSV upload maps ASINs to brands', async ({ page }) => {
     await removeSkuByAsin(asin, true)
   }
 })
+
+test('admin: the root sends a signed-in admin to the control tower', async ({ page }) => {
+  await page.goto('/')
+
+  await expect(page).toHaveURL(/\/admin$/)
+  await expect(page.getByTestId('page-title')).toHaveText('Control Tower')
+})
+
+test('admin: the weekly chart renders once real data exists (Demo Mode)', async ({ page }) => {
+  await page.goto('/admin')
+
+  // Demo Mode has 8 purchase orders, so the chart branch actually runs here.
+  await page.getByTestId('env-mode-demo').click()
+  await expect(page.getByTestId('trend-chart')).toBeVisible({ timeout: 20_000 })
+})

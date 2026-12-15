@@ -60,6 +60,11 @@ test('brand: a mapped live PO is visible, a quarantined PO never is', async ({ p
 
     // Held in quarantine -> must never reach a partner.
     await expect(page.getByText(held)).toHaveCount(0)
+
+    // And with real data present the overview chart must draw. This is exactly where the
+    // "server called a client function" crash hid: an empty database never called it.
+    await page.goto('/dashboard')
+    await expect(page.getByTestId('trend-chart')).toBeVisible()
   } finally {
     await removeFixtures(mapped)
     await removeFixtures(held)
