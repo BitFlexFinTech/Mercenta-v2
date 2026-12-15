@@ -1,0 +1,8 @@
+allowBuilds:
+  # needed: Tailwind v4 engine, Next image pipeline, eslint resolver
+  '@tailwindcss/oxide': true
+  sharp: true
+  unrs-resolver: true
+  # refused on purpose: scarf is install telemetry, msw is not used by this project
+  '@scarf/scarf': false
+  msw: false

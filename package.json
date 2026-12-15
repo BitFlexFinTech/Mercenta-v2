@@ -1,13 +1,15 @@
 {
-  "name": "shadcn-studio",
+  "name": "mercenta-vendor-portal",
   "version": "1.0.0-beta.3",
   "license": "MIT",
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "next dev --turbopack -p 5185",
     "build": "next build",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
     "start": "next start",
     "lint": "next lint",
     "lint:fix": "next lint --fix",
@@ -21,6 +23,8 @@
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/modifiers": "^9.0.0",
     "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@floating-ui/dom": "^1.8.0",
     "@hookform/resolvers": "^5.1.1",
     "@radix-ui/react-accordion": "^1.2.11",
     "@radix-ui/react-alert-dialog": "^1.1.14",
@@ -48,6 +52,8 @@
     "@radix-ui/react-toggle": "^1.1.9",
     "@radix-ui/react-toggle-group": "^1.1.10",
     "@radix-ui/react-tooltip": "^1.2.7",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "@tanstack/react-table": "^8.21.3",
     "@types/papaparse": "^5.3.16",
     "chroma-js": "^3.1.2",
@@ -74,6 +80,7 @@
     "react-resizable-panels": "^3.0.3",
     "react-use": "^17.6.0",
     "recharts": "^2.15.3",
+    "resend": "^6.44.0",
     "server-only": "^0.0.1",
     "shadcn": "^3.3.1",
     "shepherd.js": "^14.5.0",
@@ -85,6 +92,7 @@
     "zod": "^3.25.67"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.1.10",
     "@types/chroma-js": "^3.1.1",
     "@types/eslint": "^8.56.12",

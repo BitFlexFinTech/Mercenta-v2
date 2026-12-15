@@ -1,0 +1,24 @@
+# Files Cline must never read (huge, generated, or secret).
+node_modules/
+.next/
+out/
+build/
+.git/
+
+# Never read secrets
+.env
+.env.local
+.env*.local
+
+# Lockfiles and generated registry (huge, no reading value)
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+registry.json
+
+# Generated
+*.tsbuildinfo
+next-env.d.ts
+test-results/
+playwright-report/
+Review Zip/

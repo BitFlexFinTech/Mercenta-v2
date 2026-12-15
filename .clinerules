@@ -1,0 +1,32 @@
+# PROJECT RULES — Mercenta Partners Vendor Portal (Mercenta-v2)
+
+## Cost & scope
+- Never read `node_modules/`, `.next/`, `.git/`, lockfiles, `registry.json`, or any `.env*` file.
+- Surgical diffs: change the smallest number of files that fixes the problem at its source.
+  Never reformat a file you are not otherwise changing.
+- `src/app/(blank)/preview/**`, `src/app/(front)/**`, `src/app/(pages)/**`,
+  `src/components/shadcn-studio/**` and `registry.json` belong to the shadcn-studio showcase site.
+  The portal must not modify them. The showcase stays working.
+
+## UI
+- Reuse `src/components/ui/*` primitives only. No second UI library, no custom layout language.
+- One shell (`src/components/portal/PortalShell.tsx`), two nav lists (`src/config/portal-nav.ts`).
+- Brand name appears in the sidebar FOOTER only. The sidebar HEADER is always `m. MERCENTA PARTNERS`.
+- Colours come from tokens in `src/app/globals.css`. Never hardcode a hex value in a component.
+
+## Data isolation (non-negotiable)
+- Every core table carries `is_demo BOOLEAN NOT NULL DEFAULT false`.
+- Demo Mode reads `is_demo = true` only. Live Mode reads `is_demo = false` only, and shows an
+  empty state rather than falling back to seed data.
+- The service-role key is imported **only** inside `src/lib/data/**` (server only).
+  Any client component importing it is a defect.
+- Demo Mode must never call Amazon, DHL, Resend or HMRC for real.
+
+## Honesty about brevity
+- "Keep status updates short" applies to progress chatter between tool calls only.
+- It never applies to reports, evidence, caveats or defect lists. Those stay complete.
+
+## Verification
+- A task is not done until `pnpm run check-types` and `pnpm run build` pass in the same session,
+  and `pnpm test:e2e` covers the routes that changed.
+- Never report success for something not executed with its output shown.
