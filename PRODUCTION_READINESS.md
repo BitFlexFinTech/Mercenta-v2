@@ -17,9 +17,11 @@ Updated 2026-12-15. Nothing here is hidden from the owner-facing report.
    token first, then Resend, then the SP-API refresh token, then DHL and Xero.
 2. **EasyPost production key is blank** — only test mode works. Live parcel rates are blocked.
 3. **DHL account number** came from the existing vault; confirm it is the account to bill.
-4. **Amazon vendor orders are read but not imported.** An Amazon vendor order carries no Mercenta
-   `brand_id`; importing it without an ASIN→brand map would show one brand another brand's order.
-   The map is the next piece of work.
+4. **Amazon vendor order import is now implemented, gated by the ASIN map.** A PO imports only when
+   every line ASIN maps to one approved brand; anything else goes to the admin **quarantine** queue
+   (`portal.quarantine_orders`) and is never visible to a partner. **Real Amazon orders have not been
+   imported yet** — the live ASIN map is currently empty, so the first real sync will quarantine
+   everything until ASINs are mapped. That is the correct, safe behaviour, not a fault.
 5. **No brand-invite flow yet.** Test users were created by API. A real "invite a brand" screen is
    not built.
 6. **Deferred admin modules** (owner's instruction): `compliance`, `warehouse`, `finance`,

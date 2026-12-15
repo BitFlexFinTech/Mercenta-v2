@@ -24,6 +24,7 @@ import type {
   ClaimCase,
   PoLine,
   PurchaseOrder,
+  QuarantineOrder,
   Shipment,
 } from './types'
 
@@ -35,6 +36,7 @@ export type {
   PoLine,
   PoStatus,
   PurchaseOrder,
+  QuarantineOrder,
   Shipment,
 } from './types'
 
@@ -141,6 +143,20 @@ export async function listEmails(session: PortalSession): Promise<AdminEmail[]> 
   if (error) throw new Error(`admin_emails: ${error.message}`)
 
   return (data ?? []) as AdminEmail[]
+}
+
+export async function listQuarantineOrders(session: PortalSession): Promise<QuarantineOrder[]> {
+  const client = await db(session)
+
+  const { data, error } = await client
+    .from('quarantine_orders')
+    .select('id, po_number, amazon_order_date, reason, created_at')
+    .eq('is_demo', session.isDemo)
+    .order('created_at', { ascending: false })
+
+  if (error) throw new Error(`quarantine_orders: ${error.message}`)
+
+  return (data ?? []) as QuarantineOrder[]
 }
 
 /** Writes: demo rows need the service role (a real session may only write is_demo = false). */

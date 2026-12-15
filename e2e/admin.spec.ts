@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { removeFixtures, seedQuarantinedOrder } from './helpers/db'
+
 const ADMIN_ROUTES = [
   { path: '/admin', title: 'Control Tower' },
   { path: '/admin/brands', title: 'Brands & SKU Approvals' },
@@ -54,4 +56,34 @@ test('admin: control tower shows the urgent queue and KPI cards', async ({ page 
 
   await expect(page.getByTestId('admin-kpi-grid')).toBeVisible()
   await expect(page.getByTestId('queue-line').first()).toBeVisible()
+})
+
+test('admin: an unmapped-ASIN order appears in the quarantine queue', async ({ page }) => {
+  const held = 'E2E-PO-HELD-ADMIN'
+
+  await seedQuarantinedOrder(held, 'Unmapped ASIN: B0UNMAPPED1')
+
+  try {
+    await page.goto('/admin/brands')
+    await expect(page.getByTestId('quarantine-row').filter({ hasText: held })).toBeVisible()
+    await expect(page.getByTestId('quarantine-row').filter({ hasText: held })).toContainText('Unmapped ASIN')
+  } finally {
+    await removeFixtures(held)
+  }
+})
+
+test('admin: the ASIN map lists SKUs with a brand selector, and is empty in Live Mode', async ({ page }) => {
+  await page.goto('/admin/brands')
+
+  // No live SKUs exist yet, so Live Mode must show the honest empty state.
+  await expect(page.getByTestId('asin-map-empty')).toBeVisible()
+
+  // Demo Mode has the 4 seeded SKUs, each with a brand selector.
+  await page.getByTestId('env-mode-demo').click()
+  await expect(page.getByTestId('asin-map-table')).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByTestId('asin-brand-select')).toHaveCount(4)
+
+  // Back to live: the seeded rows must vanish again.
+  await page.getByTestId('env-mode-live').click()
+  await expect(page.getByTestId('asin-map-empty')).toBeVisible({ timeout: 20_000 })
 })

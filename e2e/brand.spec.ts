@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { removeFixtures, seedMappedPurchaseOrder, seedQuarantinedOrder } from './helpers/db'
+
 const BRAND_ROUTES = [
   { path: '/dashboard', title: 'Overview' },
   { path: '/dashboard/purchase-orders', title: 'Purchase Orders' },
@@ -41,4 +43,25 @@ test('brand: Live Mode never shows seeded rows', async ({ page }) => {
   // We seeded 8 demo purchase orders; a live brand must see none of them.
   await expect(page.getByTestId('table-empty-title')).toContainText('No live Purchase Orders')
   await expect(page.locator('[data-testid="table-row"]')).toHaveCount(0)
+})
+
+test('brand: a mapped live PO is visible, a quarantined PO never is', async ({ page }) => {
+  const mapped = 'E2E-PO-MAPPED'
+  const held = 'E2E-PO-HELD-BRAND'
+
+  await seedMappedPurchaseOrder(mapped)
+  await seedQuarantinedOrder(held, 'Unmapped ASIN: B0UNMAPPED1')
+
+  try {
+    await page.goto('/dashboard/purchase-orders')
+
+    // Belongs to this brand -> visible.
+    await expect(page.getByText(mapped)).toBeVisible()
+
+    // Held in quarantine -> must never reach a partner.
+    await expect(page.getByText(held)).toHaveCount(0)
+  } finally {
+    await removeFixtures(mapped)
+    await removeFixtures(held)
+  }
 })

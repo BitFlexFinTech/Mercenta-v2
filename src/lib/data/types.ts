@@ -52,6 +52,7 @@ export type ClaimCase = {
 
 export type CatalogSku = {
   id: string
+  brand_id: string
   asin: string | null
   product_title: string
   ean_upc: string | null
@@ -73,6 +74,14 @@ export type AdminEmail = {
   template_key: string | null
   status: string
   sent_at: string
+}
+
+export type QuarantineOrder = {
+  id: string
+  po_number: string
+  amazon_order_date: string | null
+  reason: string
+  created_at: string
 }
 
 export function formatGBP(value: number, compact = false) {

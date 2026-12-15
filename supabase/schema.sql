@@ -251,4 +251,33 @@ grant execute on all functions in schema portal to authenticated;
 grant usage on schema portal to service_role;
 grant select, insert, update, delete on all tables in schema portal to service_role;
 grant execute on all functions in schema portal to service_role;
-grant usage, select on all sequences in schema portal to service_role;
+-- ==================== PHASE 2: ASIN -> BRAND MAPPING ====================
+-- One ASIN belongs to exactly ONE brand. Enforced by the database, not by the UI.
+create unique index if not exists catalog_skus_asin_uidx
+  on portal.catalog_skus (upper(asin))
+  where asin is not null;
+
+-- Amazon purchase orders whose line items cannot be attributed to a single brand.
+-- Nobody but an admin may ever see these, so no partner is shown another brand's data.
+create table if not exists portal.quarantine_orders (
+  id                 uuid primary key default gen_random_uuid(),
+  po_number          text not null,
+  amazon_order_date  date,
+  reason             text not null,
+  payload            jsonb not null,
+  is_demo            boolean not null default false,
+  created_at         timestamptz not null default now(),
+  unique (po_number, is_demo)
+);
+
+alter table portal.quarantine_orders enable row level security;
+
+drop policy if exists quarantine_admin_all on portal.quarantine_orders;
+create policy quarantine_admin_all on portal.quarantine_orders for all to authenticated
+  using (portal.is_portal_admin() and is_demo = false)
+  with check (portal.is_portal_admin() and is_demo = false);
+
+-- grants for the new table (the "all tables" grant above ran before it existed)
+revoke all on portal.quarantine_orders from anon;
+grant select, insert, update, delete on portal.quarantine_orders to authenticated;
+grant select, insert, update, delete on portal.quarantine_orders to service_role;

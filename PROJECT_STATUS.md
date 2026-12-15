@@ -35,8 +35,11 @@ internet yet, and none of this is saved in your GitHub copy until you say so.
 | SKU approve/reject | **DONE** | `/api/admin/approve-sku`, admin-only |
 | Mail send | **DONE (test-limited)** | Demo records only; live uses Resend — no live email sent yet |
 | DHL rate quote | **DONE (test env)** | Real call wired; not yet fired against DHL |
-| Amazon sync | **PARTIAL** | LWA token + vendor orders read implemented; **orders are not imported** (no ASIN→brand map) |
-| Playwright suite | **DONE** | 16/16 passing, exit 0, 2026-12-15 |
+| Amazon sync | **DONE (gated)** | LWA token + vendor orders read + import: a PO imports only when every line ASIN maps to one approved brand, else it goes to quarantine |
+| ASIN → brand mapping | **DONE** | Unique index on `upper(asin)`; admin map with per-SKU brand selector + bulk CSV; one ASIN ↔ one brand enforced by the database |
+| Quarantine queue | **DONE** | `portal.quarantine_orders`, admin-only RLS, shown in `/admin/brands` |
+| Phase-2 E2E | **DONE** | 19/19 passing — mapped PO visible to its brand, quarantined PO invisible to brands, visible to admin |
+| Playwright suite | **DONE** | 19/19 passing (11 route/isolation + 4 phase-2 map/quarantine + 2 sign-ins + 2 sidebar counts), exit 0 |
 | Production build | **DONE** | `BUILD_EXIT=0` after all fixes |
 | Compliance module | **DEFERRED** | Owner instruction 2026-12-15 — not scaffolded |
 | Warehouse module | **DEFERRED** | Owner instruction 2026-12-15 — not scaffolded |
